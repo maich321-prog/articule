@@ -3,6 +3,7 @@ import { useCallback, useEffect, useState } from 'preact/hooks'
 import { toLocalISO } from '../domain/dates'
 import type { ISODate, MobVersion } from '../domain/types'
 import type { Store } from '../storage/store'
+import { Bilan } from './Bilan'
 import { Fin } from './Fin'
 import { Nav } from './Nav'
 import { currentRoute, showsNav } from './router'
@@ -19,6 +20,7 @@ function Screen({ route }: { route: string }) {
   if (m) return VERSIONS.includes(m[1] as MobVersion) ? <Seance key={m[1]} version={m[1] as MobVersion} /> : <Today />
   if (route === '/fin') return <Fin />
   if (route === '/suivi') return <Suivi />
+  if (route === '/bilan' || route === '/bilan/test') return <Bilan running={route === '/bilan/test'} />
   const title = route.startsWith('/suivi') ? 'Suivi' : route.startsWith('/bilan') ? 'Bilan' : route.startsWith('/reglages') ? 'Réglages' : null
   if (!title) return <Today />
   return (

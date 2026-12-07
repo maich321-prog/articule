@@ -1,0 +1,45 @@
+/* Bilan — d'après Maquettes/Articule/ecrans/bilan.html */
+.bilan .lead { margin-top: 8px; font-size: 15px; }
+.bilan .small, .bilan-run .small { font-size: 13px; }
+.bilan .tag.due { padding: 4px 10px; border-radius: 999px; background: var(--accent); color: var(--onaccent); font-size: 12px; font-weight: 700; }
+.bilan .cta { margin-top: 14px; }
+.bilan > .small { margin-top: 22px; }
+.results, .summary { list-style: none; margin-top: 14px; }
+.results li, .summary li { display: flex; flex-direction: column; gap: 2px; padding: 11px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.results li .row span, .summary li .row span { font-variant-numeric: tabular-nums; }
+.results li.weak .row span, .summary li.weak .row span { color: var(--accent); font-weight: 700; }
+
+.bilan-run { position: fixed; inset: 0; display: flex; flex-direction: column; background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%); }
+.bilan-run .bars { display: flex; gap: 3px; margin: calc(var(--safe-t) + 10px) 16px 0; }
+.bilan-run .bars i { flex: 1; height: 3px; border-radius: 2px; background: var(--line); }
+.bilan-run .bars i.done { background: rgba(255, 255, 255, 0.55); }
+.bilan-run .bars i.skipped { background: rgba(255, 255, 255, 0.28); }
+.bilan-run .bars i.current { background: var(--accent); }
+.bilan-run .head { display: flex; justify-content: space-between; align-items: center; padding: 4px 8px 0 18px; font-size: 14px; font-weight: 600; }
+.bilan-run .iconbtn { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; }
+.bilan-run .iconbtn svg { width: 20px; height: 20px; }
+.bilan-run .hero { flex: 0 0 30dvh; min-height: 200px; }
+.bilan-run .body { flex: 1; overflow: auto; overscroll-behavior: contain; padding: 4px 20px 16px; }
+.bilan-run .body h1 { font-size: 28px; }
+.bilan-run .how { margin: 10px 0 0 18px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.4; }
+.bilan-run .sides { display: flex; gap: 10px; margin-top: 16px; }
+.bilan-run .side { flex: 1; min-width: 0; padding: 12px 14px; border-radius: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 6px; }
+.bilan-run .side.on { background: var(--surface2); box-shadow: inset 0 0 0 2px var(--accent); }
+.bilan-run .side small { font-size: 13px; color: var(--dim); font-weight: 600; }
+.bilan-run .val { display: flex; align-items: baseline; gap: 6px; }
+.bilan-run .val b, .bilan-run .val input { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.bilan-run .val input { width: 100%; min-width: 0; background: none; border: 0; padding: 0; color: var(--text); outline: none; }
+.bilan-run .val input::placeholder { color: var(--dim); }
+.bilan-run .val span { font-size: 16px; font-weight: 600; color: var(--dim); }
+.bilan-run .side .scale button { height: 40px; }
+.bilan-run .btn.mini { min-height: 40px; padding: 0 12px; background: var(--surface2); }
+.bilan-run .single { margin-top: 16px; }
+.bilan-run .verdict { margin-top: 14px; font-size: 14px; line-height: 1.4; }
+.bilan-run .verdict b { color: var(--accent); font-weight: 600; }
+.bilan-run .result { margin-top: 8px; font-size: 14px; font-weight: 700; }
+.bilan-run .result.weak { color: var(--accent); }
+.bilan-run .read { margin-top: 10px; }
+.bilan-run .btns { display: flex; gap: 10px; padding: 12px 20px calc(var(--safe-b) + 14px); }
+.bilan-run .btns .btn { flex: 1; min-height: 58px; border-radius: 18px; font-size: 16px; }
+.bilan-run .btns .cta { flex: 1.4; }
+.summary-view .body .field { margin-top: 16px; }

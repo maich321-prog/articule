@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/preact'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/preact'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { MOB_EXERCISES } from '../src/library/mobility'
 import { memoryStore } from '../src/storage/store'
@@ -93,7 +93,7 @@ describe('Séance', () => {
     await act(async () => {
       fireEvent.click(screen.getByRole('button', { name: 'Quitter la séance' }))
     })
-    expect(location.hash).toBe('#/fin')
+    await waitFor(() => expect(location.hash).toBe('#/fin'))
     await screen.findByText(/2 sur 12/)
   })
 

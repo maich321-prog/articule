@@ -1,12 +1,12 @@
 // Fin de séance : comment ça s'est passé, puis on enregistre la routine.
 import { useState } from 'preact/hooks'
-import { bestStreak, counts, levelAdvice, MOB_CODE, regularity, VERSION_LABEL } from '../domain/mobilityPlan'
+import { bestStreak, counts, levelAdvice, regularity, VERSION_LABEL } from '../domain/mobilityPlan'
 import type { MobLevel, MobSession, PainZone, SessionLog } from '../domain/types'
 import { MOB_EXERCISES } from '../library/mobility'
 import { Chips, Scale } from './controls'
 import { IconCheck } from './icons'
 import { navigate } from './router'
-import { SAVE_ERROR, useApp } from './storeContext'
+import { SAVE_ERROR, seanceLog, useApp } from './storeContext'
 import './fin.css'
 
 type Score = 1 | 2 | 3 | 4 | 5
@@ -43,11 +43,12 @@ export function Fin() {
     return null
   }
 
-  const mob: MobSession = { version: res.version, level: res.level, done: res.done, total: res.total }
+  const preview = seanceLog(res, today)
+  const mob: MobSession = preview.mob!
   const full = res.done.length === res.total
-  // Le matin d'aujourd'hui compte déjà dans la série affichée, s'il compte.
-  const preview: SessionLog = { id: 'apercu', date: today, origin: 'solo', templateCode: MOB_CODE[res.version], durationMin: res.durationMin, rpe: 2, pains: [], mob }
-  const withToday = counts(preview) ? [...logs, preview] : logs
+  // La routine est déjà enregistrée : on la remplace par sa version à jour, sans la compter deux fois.
+  const others = logs.filter((l) => l.id !== res.logId)
+  const withToday = counts(preview) ? [...others, preview] : others
   const streak = regularity(today, withToday).streak
   const record = bestStreak(withToday)
 
@@ -56,7 +57,6 @@ export function Fin() {
     setBusy(true)
     const log: SessionLog = {
       ...preview,
-      id: crypto.randomUUID(),
       pains: pain ? zones.map((zone) => ({ zone, score })) : [],
       mob: { ...mob, ease, control, ...(hard.length ? { hard } : {}), ...(note.trim() ? { note: note.trim() } : {}) },
     }
@@ -68,7 +68,7 @@ export function Fin() {
       setBusy(false)
       return setError(SAVE_ERROR)
     }
-    const adv = levelAdvice(today, profile, [...logs, log], tests)
+    const adv = levelAdvice(today, profile, [...others, log], tests)
     if (counts(log) && adv.canLevelUp) setLevelUp((adv.level + 1) as MobLevel)
     else navigate('#/')
   }

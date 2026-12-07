@@ -43,6 +43,17 @@ describe('routines partielles', () => {
   })
 })
 
+describe('douleur sur une routine arrêtée', () => {
+  it('compte quand même : version douce le lendemain, pas de montée de niveau cette semaine', () => {
+    const stopped = mob(addDays(TUESDAY, -1), { done: full.slice(0, 3) }, [{ zone: 'epaule', score: 6 }])
+    expect(counts(stopped)).toBe(false)
+    expect(suggestVersion(TUESDAY, profile, [stopped]).version).toBe('express')
+    const adv = levelAdvice(TUESDAY, profile, [stopped], [])
+    expect(adv.ease).toMatch(/Douleur/)
+    expect(adv.criteria!.find((c) => c.label.startsWith('Aucune douleur'))!.ok).toBe(false)
+  })
+})
+
 describe('regularity', () => {
   it('compte les matins d’affilée (aujourd’hui pas encore fait = on part d’hier) et les 7/28 jours', () => {
     const logs = [mob(addDays(TODAY, -1)), mob(addDays(TODAY, -2)), mob(addDays(TODAY, -4))]

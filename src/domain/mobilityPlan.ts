@@ -19,6 +19,9 @@ export const isMobilityLog = (l: SessionLog): boolean => !!l.templateCode?.start
 export const counts = (l: SessionLog): boolean => !!l.mob && l.mob.done.length * 2 >= l.mob.total
 
 /** Les routines qui comptent, de la plus ancienne à la plus récente. */
+/** Toutes les routines, même arrêtées tôt : une douleur notée compte toujours. */
+const allMobLogs = (logs: SessionLog[]) => logs.filter(isMobilityLog)
+
 export const mobLogs = (logs: SessionLog[]) =>
   logs.filter((l) => isMobilityLog(l) && counts(l)).sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0))
 
@@ -93,7 +96,7 @@ export function levelAdvice(today: ISODate, profile: Profile, logs: SessionLog[]
   const recent14 = ml.filter((l) => daysBetween(l.date, today) < 14 && l.date <= today)
   const rated = ml.filter((l) => l.mob?.control !== undefined).slice(-5)
   const avgControl = rated.length ? rated.reduce((s, l) => s + (l.mob!.control ?? 0), 0) / rated.length : 0
-  const painWeek = ml.some((l) => daysBetween(l.date, today) < 7 && maxPain(l) >= 3)
+  const painWeek = allMobLogs(logs).some((l) => l.date <= today && daysBetween(l.date, today) < 7 && maxPain(l) >= 3)
   const since = profile.mobLevelSince ?? profile.startDate ?? today
   const daysAtLevel = Math.max(0, daysBetween(since, today))
   const last = [...tests].sort((a, b) => (a.date < b.date ? 1 : -1))[0]
@@ -127,7 +130,7 @@ export function easeReason(today: ISODate, logs: SessionLog[]): string | null {
   const ml = mobLogs(logs).filter((l) => l.date <= today)
   const last3 = ml.slice(-3)
   const hardRecent = last3.length === 3 && last3.every((l) => l.mob?.ease !== undefined && l.mob.ease <= 2)
-  const painRecent = ml.some((l) => daysBetween(l.date, today) < 3 && maxPain(l) >= 3)
+  const painRecent = allMobLogs(logs).some((l) => l.date <= today && daysBetween(l.date, today) < 3 && maxPain(l) >= 3)
   return painRecent
     ? 'Douleur notée ces derniers jours : prends les variantes faciles, reste loin de la zone qui fait mal, et si ça ne passe pas en quelques jours, montre-la au médecin ou au kiné.'
     : hardRecent

@@ -87,6 +87,37 @@ describe('Fin de séance', () => {
     expect(screen.getByText(/2 sur 12/)).toBeTruthy()
   })
 
+  it('la routine est déjà enregistrée en arrivant sur l’écran de fin (app fermée = rien de perdu), Enregistrer la complète', async () => {
+    const store = memoryStore()
+    await runSeance(store, 2)
+    let logs = await store.listLogs()
+    expect(logs).toHaveLength(1)
+    expect(logs[0].mob).toMatchObject({ version: 'quotidienne', total: 12 })
+    expect(logs[0].mob!.done).toHaveLength(2)
+    expect(logs[0].mob!.ease).toBeUndefined()
+    pick('Comment tu te sentais ?', '2')
+    pick('Ton contrôle', '3')
+    await save()
+    logs = await store.listLogs()
+    expect(logs).toHaveLength(1)
+    expect(logs[0].mob).toMatchObject({ ease: 2, control: 3 })
+  })
+
+  it('deux appuis rapides sur Quitter : une seule routine enregistrée', async () => {
+    const store = memoryStore()
+    render(<App store={store} today={MON} />)
+    await screen.findByText('1 / 12')
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Fait' }))
+    })
+    await act(async () => {
+      fireEvent.click(screen.getByRole('button', { name: 'Quitter la séance' }))
+      fireEvent.click(screen.getByRole('button', { name: 'Quitter la séance' }))
+    })
+    await screen.findByRole('button', { name: 'Enregistrer' })
+    expect(await store.listLogs()).toHaveLength(1)
+  })
+
   it('tous les critères remplis → proposition de passer au niveau 2', async () => {
     const since = addDays(MON, -20)
     const logs = Array.from({ length: 10 }, (_, i) => mobLog(`m${i}`, addDays(MON, -1 - i)))

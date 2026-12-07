@@ -12,7 +12,7 @@ import { Fiche } from './Fiche'
 import { Figure } from './Figure'
 import { IconCheck, IconClose, IconFiche, IconNext, IconOrbit, IconTimer, IconTourner } from './icons'
 import { routineFor } from './routine'
-import { useApp } from './storeContext'
+import { seanceLog, useApp, type SeanceResult } from './storeContext'
 import './seance.css'
 
 const SWIPE_PX = 60
@@ -59,22 +59,35 @@ export function Seance({ version }: { version: MobVersion }) {
   const live = useRef({ idx, plan, item, done, paused: false })
   live.current = { idx, plan, item, done, paused: sheet || confirm }
 
+  const finishing = useRef(false)
+
   function goTo(i: number) {
     if (i < 0 || i >= N) return
     rt.current = fresh(planFor(items[i]))
     setIdx(i)
   }
 
-  function finish(d: ReadonlySet<number>) {
+  async function finish(d: ReadonlySet<number>) {
     if (d.size === 0) return setConfirm(true)
-    app.setSeance({
+    if (finishing.current) return // un seul enregistrement, même si on tape deux fois
+    finishing.current = true
+    const res: SeanceResult = {
+      logId: crypto.randomUUID(),
       version,
       level: routine.level,
       done: items.filter((_, i) => d.has(i)).map((it) => it.exercise.id),
       total: N,
       durationMin: Math.max(1, Math.round((Date.now() - startedAt.current) / 60000)),
       startedAt: startedAt.current,
-    })
+    }
+    // Enregistrée tout de suite : si l'app se ferme sur l'écran de fin, la routine reste.
+    try {
+      await app.store.saveLog(seanceLog(res, app.today))
+      await app.refresh()
+    } catch {
+      // L'écran de fin réessaiera avec « Enregistrer ».
+    }
+    app.setSeance(res)
     navigate('#/fin')
   }
 

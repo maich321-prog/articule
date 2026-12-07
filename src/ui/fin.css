@@ -1,0 +1,24 @@
+/* Fin de séance — d'après Maquettes/Articule/ecrans/fin.html */
+.fin { padding-bottom: calc(var(--safe-b) + 120px); }
+.fin .done { display: flex; align-items: center; gap: 14px; margin-top: 20px; }
+.fin .done h1 { font-size: 28px; }
+.fin .done p { font-size: 14px; margin-top: 4px; }
+.fin .ok { width: 52px; height: 52px; border-radius: 50%; flex: none; display: grid; place-items: center; background: var(--accent); color: var(--onaccent); }
+.fin .ok.part { background: var(--surface2); color: var(--text); }
+.fin .ok svg { width: 26px; height: 26px; }
+.fin .streak { margin-top: 18px; padding: 12px 14px; border-radius: 14px; background: var(--surface); font-size: 14px; display: flex; justify-content: space-between; }
+.fin .streak b { color: var(--accent); }
+.fin .q { margin-top: 24px; }
+.fin .pain { margin-top: 14px; }
+.fin .pain h3 { font-size: 13px; font-weight: 700; color: var(--dim); margin-bottom: 8px; }
+.fin .range { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; font-size: 14px; }
+.fin .range input { width: 100%; accent-color: var(--accent); height: 32px; }
+.fin .small { font-size: 13px; margin-top: 8px; }
+.fin .save {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10;
+  padding: 14px 20px calc(var(--safe-b) + 14px);
+  background: linear-gradient(to top, var(--bg2) 70%, transparent);
+}
+.fin .save .small { text-align: center; }
+.fin .actions { display: flex; gap: 8px; margin-top: 26px; }
+.fin .actions .btn { flex: 1; }

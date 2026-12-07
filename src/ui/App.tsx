@@ -1,32 +1,16 @@
 // Coque de l'app : routes par #, données lues une fois puis relues après chaque enregistrement.
 import { useCallback, useEffect, useState } from 'preact/hooks'
 import { toLocalISO } from '../domain/dates'
-import { VERSION_LABEL } from '../domain/mobilityPlan'
 import type { ISODate, MobVersion } from '../domain/types'
 import type { Store } from '../storage/store'
+import { Fin } from './Fin'
 import { Nav } from './Nav'
-import { currentRoute, navigate, showsNav } from './router'
+import { currentRoute, showsNav } from './router'
 import { Seance } from './Seance'
-import { AppContext, LOAD_ERROR, useApp, type AppData, type SeanceResult } from './storeContext'
+import { AppContext, LOAD_ERROR, type AppData, type SeanceResult } from './storeContext'
 import { Today } from './Today'
 
 const VERSIONS: MobVersion[] = ['express', 'quotidienne', 'approfondie']
-
-function Fin() {
-  const { seance } = useApp()
-  if (!seance) {
-    navigate('#/')
-    return null
-  }
-  return (
-    <main class="screen">
-      <h1>Routine faite</h1>
-      <p class="dim">
-        {VERSION_LABEL[seance.version]} · {seance.durationMin} min · {seance.done.length} sur {seance.total}
-      </p>
-    </main>
-  )
-}
 
 function Screen({ route }: { route: string }) {
   if (route === '/') return <Today />

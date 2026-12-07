@@ -1,0 +1,29 @@
+/* Aujourd'hui — d'après Maquettes/Articule/ecrans/accueil.html */
+.today .top { display: flex; justify-content: space-between; align-items: center; font-size: 14px; font-weight: 500; color: var(--dim); }
+.today .top b { color: var(--text); font-size: 17px; font-weight: 800; letter-spacing: -0.01em; }
+.today .hero { height: 250px; margin: 8px -20px 0; }
+.today .title { margin-top: 10px; }
+.today .title p { margin-top: 6px; font-size: 15px; }
+.today .seg { margin-top: 18px; }
+.today .why { margin-top: 14px; font-size: 14px; }
+.today .cta { margin-top: 12px; text-decoration: none; }
+.today .import { margin-top: 22px; }
+.today .import p { font-size: 14px; }
+.today .import p + p { margin-top: 4px; }
+.today .import .actions { display: flex; gap: 8px; margin-top: 14px; }
+.today .import .actions > * { flex: 1; white-space: nowrap; }
+.today .import .actions > :first-child { flex: 1.6; }
+.today .imported { color: var(--dim); }
+.today .week { margin-top: 26px; }
+.today .week .row span { font-size: 13px; }
+.today .days { display: flex; gap: 8px; }
+.today .days i {
+  flex: 1; height: 34px; border-radius: 10px; display: grid; place-items: center;
+  background: var(--surface); color: var(--dim); font-style: normal; font-size: 12px; font-weight: 600;
+}
+.today .days i.done { background: var(--accent); color: var(--onaccent); }
+.today .days i.today { box-shadow: inset 0 0 0 2px var(--text); color: var(--text); }
+.today .days i.done.today { color: var(--onaccent); }
+.today .lvl { margin-top: 24px; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 14px; }
+.today .lvl b { font-weight: 700; }
+.today .lvl a { color: var(--dim); text-decoration: none; text-align: right; }

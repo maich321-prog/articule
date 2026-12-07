@@ -5,11 +5,15 @@ import '@fontsource/figtree/latin-600.css'
 import '@fontsource/figtree/latin-700.css'
 import '@fontsource/figtree/latin-800.css'
 import './ui/theme.css'
+import { idbStore } from './storage/store'
 import { App } from './ui/App'
+import { LOAD_ERROR } from './ui/storeContext'
 
 const root = document.getElementById('app')!
 
 // Demande au navigateur de ne pas effacer les données de l'app (iOS les vide sinon après un temps sans usage).
 navigator.storage?.persist?.().catch(() => {})
 
-render(<App />, root)
+idbStore()
+  .then((store) => render(<App store={store} />, root))
+  .catch(() => render(<p class="msg error screen" role="alert">{LOAD_ERROR}</p>, root))

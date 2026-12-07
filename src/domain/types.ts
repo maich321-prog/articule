@@ -13,8 +13,10 @@ export interface Profile {
   deepDay: Weekday
   /** Son du minuteur. */
   sound: boolean
-  /** Historique d'App boxe déjà repris (ou carte « Reprendre » fermée). */
+  /** Historique d'App boxe déjà repris. */
   importedFromBoxe?: boolean
+  /** Carte « Reprendre ton historique d'App boxe » fermée avec « Plus tard ». */
+  importDismissed?: boolean
 }
 
 export const DEFAULT_PROFILE: Profile = { deepDay: 7, sound: true }

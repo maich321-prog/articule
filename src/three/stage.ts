@@ -14,8 +14,17 @@ export interface PlayOptions {
   holdStill?: boolean
 }
 
+export interface MountOptions {
+  /** Plus petit = bonhomme plus grand (1 = plein écran de séance). */
+  scale?: number
+  /** Décalage vers le haut, en part de la hauteur (le texte est en bas). */
+  lift?: number
+  /** Tourner au doigt. Non sur l'accueil : le doigt fait défiler la page. */
+  interactive?: boolean
+}
+
 export interface Stage {
-  mount(el: HTMLElement): void
+  mount(el: HTMLElement, opts?: MountOptions): void
   unmount(el: HTMLElement): void
   play(clipId: string, opts: PlayOptions): void
   /** Tourner : face, puis profil, puis la vue d'origine. */
@@ -111,12 +120,14 @@ function createStage(): Stage {
 
   // Vue : position de caméra visée, atteinte en douceur.
   let viewIdx = 2
+  let mountOpts: Required<MountOptions> = { scale: 1, lift: 0.07, interactive: true }
   const goal = { target: DEFAULT_TARGET.clone(), dir: DEFAULT_DIR.clone(), dist: DEFAULT_DIST, until: 0 }
 
   function frameFor(c: Clip | null) {
-    if (c?.focus) return { target: new THREE.Vector3(...c.focus.target), dist: c.focus.distance }
-    if (c?.low) return { target: LOW_TARGET.clone(), dist: 6.4 }
-    return { target: DEFAULT_TARGET.clone(), dist: DEFAULT_DIST }
+    const k = mountOpts.scale
+    if (c?.focus) return { target: new THREE.Vector3(...c.focus.target), dist: c.focus.distance * k }
+    if (c?.low) return { target: LOW_TARGET.clone(), dist: 6.4 * k }
+    return { target: DEFAULT_TARGET.clone(), dist: DEFAULT_DIST * k }
   }
   const homeDir = () => (clip?.camera ? new THREE.Vector3(...clip.camera).normalize() : DEFAULT_DIR.clone())
   function aim(dir: THREE.Vector3, immediate = false) {
@@ -163,7 +174,7 @@ function createStage(): Stage {
     renderer.setSize(w, h, false)
     camera.aspect = w / h
     // Le bonhomme un peu plus haut que le centre : le texte est en bas de l'écran.
-    camera.setViewOffset(w, h, 0, h * 0.07, w, h)
+    camera.setViewOffset(w, h, 0, h * mountOpts.lift, w, h)
     camera.updateProjectionMatrix()
   }
   const ro = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null
@@ -207,9 +218,13 @@ function createStage(): Stage {
   aim(DEFAULT_DIR, true)
 
   return {
-    mount(el) {
+    mount(el, o = {}) {
       host = el
+      mountOpts = { scale: 1, lift: 0.07, interactive: true, ...o }
+      controls.enabled = mountOpts.interactive
+      canvas.style.touchAction = mountOpts.interactive ? 'none' : 'auto'
       el.appendChild(canvas)
+      aim(homeDir(), true)
       ro?.observe(el)
       fit()
       wake()

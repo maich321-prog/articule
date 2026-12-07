@@ -2,9 +2,10 @@ import { describe, expect, it } from 'vitest'
 
 // Fichiers lus directement (vitest tourne à la racine du dépôt).
 const fsModule = 'node:fs'
-const { readFileSync, existsSync } = (await import(/* @vite-ignore */ fsModule)) as {
+const { readFileSync, existsSync, statSync } = (await import(/* @vite-ignore */ fsModule)) as {
   readFileSync: (p: string, enc: 'utf8') => string
   existsSync: (p: string) => boolean
+  statSync: (p: string) => { size: number }
 }
 
 describe('application installable', () => {
@@ -21,10 +22,18 @@ describe('application installable', () => {
     expect(html).toContain('viewport-fit=cover')
   })
 
-  it('les icônes existent', () => {
-    for (const f of ['favicon.svg', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png']) {
+  it('les icônes existent et contiennent le logo (une icône vide, fond seul, pèse moins de 3 Ko)', () => {
+    for (const f of ['favicon.svg', 'icon-192-v2.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon-v2.png']) {
       expect(existsSync(`public/${f}`), f).toBe(true)
+      if (f.endsWith('.png')) expect(statSync(`public/${f}`).size, f).toBeGreaterThan(3000)
     }
+  })
+
+  it('l’iPhone et le manifeste pointent vers les nouvelles icônes (nom changé : l’iPhone gardait l’ancienne)', () => {
+    expect(readFileSync('index.html', 'utf8')).toContain('href="/apple-touch-icon-v2.png"')
+    const cfg = readFileSync('vite.config.ts', 'utf8')
+    expect(cfg).toContain("'icon-192-v2.png'")
+    expect(cfg).toContain("'apple-touch-icon-v2.png'")
   })
 
   it('couleurs Crépuscule dans le thème', () => {

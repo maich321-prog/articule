@@ -7,6 +7,7 @@ import { Bilan } from './Bilan'
 import { Fin } from './Fin'
 import { Nav } from './Nav'
 import { currentRoute, showsNav } from './router'
+import { Reglages } from './Reglages'
 import { Seance } from './Seance'
 import { Suivi } from './Suivi'
 import { AppContext, LOAD_ERROR, type AppData, type SeanceResult } from './storeContext'
@@ -21,13 +22,8 @@ function Screen({ route }: { route: string }) {
   if (route === '/fin') return <Fin />
   if (route === '/suivi') return <Suivi />
   if (route === '/bilan' || route === '/bilan/test') return <Bilan running={route === '/bilan/test'} />
-  const title = route.startsWith('/suivi') ? 'Suivi' : route.startsWith('/bilan') ? 'Bilan' : route.startsWith('/reglages') ? 'Réglages' : null
-  if (!title) return <Today />
-  return (
-    <main class="screen">
-      <h1>{title}</h1>
-    </main>
-  )
+  if (route === '/reglages') return <Reglages />
+  return <Today />
 }
 
 export function App({ store, today }: { store: Store; today?: ISODate }) {

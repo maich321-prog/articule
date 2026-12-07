@@ -1,0 +1,12 @@
+/* Réglages */
+.reglages .sec.first { margin-top: 18px; }
+.reglages .small { font-size: 13px; margin: -4px 0 12px; }
+.reglages .line { align-items: center; font-size: 15px; font-weight: 600; }
+.reglages .line + .small { margin-top: 8px; }
+.reglages .switch { position: relative; width: 52px; height: 32px; border-radius: 999px; background: var(--surface2); flex: none; transition: background 0.2s ease; }
+.reglages .switch i { position: absolute; top: 3px; left: 3px; width: 26px; height: 26px; border-radius: 50%; background: var(--text); transition: transform 0.2s ease; }
+.reglages .switch[aria-checked='true'] { background: var(--accent); }
+.reglages .switch[aria-checked='true'] i { transform: translateX(20px); }
+.reglages .actions { display: flex; gap: 8px; }
+.reglages .actions > * { flex: 1; }
+.reglages section:last-of-type .small { margin-bottom: 0; }

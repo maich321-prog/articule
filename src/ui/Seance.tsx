@@ -1,4 +1,4 @@
-// La séance : un mouvement par écran, le bonhomme en grand, le compteur qui avance tout seul.
+// La séance : un mouvement par écran, le bonhomme en grand. Un mouvement fini attend « Ensuite » : on passe au suivant quand on est prêt.
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks'
 import { doseText, VERSION_LABEL, type RoutineItem } from '../domain/mobilityPlan'
 import { counterText, planFor, repsPosition, segmentSide, startTimer, tickTimer, type RepsPlan, type Side, type TimePlan, type TimerState } from '../domain/session'
@@ -10,14 +10,12 @@ import { navigate } from './router'
 import { beep, keepAwake, unlockAudio } from './audio'
 import { Fiche } from './Fiche'
 import { Figure } from './Figure'
-import { IconCheck, IconClose, IconFiche, IconNext, IconOrbit, IconTimer, IconTourner } from './icons'
+import { IconCheck, IconClose, IconFiche, IconNext, IconOrbit, IconPrev, IconTimer, IconTourner } from './icons'
 import { routineFor } from './routine'
 import { seanceLog, useApp, type SeanceResult } from './storeContext'
 import './seance.css'
 
 const SWIPE_PX = 60
-/** Après un mouvement fini tout seul, on laisse le temps de souffler avant le suivant. */
-const AUTO_NEXT_MS = 1500
 const VIEW_LABEL: Record<View, string> = { face: 'Vue de face', profil: 'Vue de profil', 'trois-quarts': 'Vue de trois-quarts' }
 
 const sideOf = (s: Side): S => (s === 'gauche' ? 1 : -1)
@@ -31,11 +29,10 @@ interface Runtime {
   elapsed: number
   timer: TimerState | null
   last: number
-  advanceAt: number
   /** Phase à reprendre après une pause. */
   pausedFrom: 'countdown' | 'running'
 }
-const fresh = (plan: RepsPlan | TimePlan): Runtime => ({ elapsed: 0, timer: plan.kind === 'time' ? startTimer(plan) : null, last: Date.now(), advanceAt: 0, pausedFrom: 'running' })
+const fresh = (plan: RepsPlan | TimePlan): Runtime => ({ elapsed: 0, timer: plan.kind === 'time' ? startTimer(plan) : null, last: Date.now(), pausedFrom: 'running' })
 
 export function Seance({ version }: { version: MobVersion }) {
   const app = useApp()
@@ -96,14 +93,14 @@ export function Seance({ version }: { version: MobVersion }) {
     d.add(i)
     live.current.done = d
     setDone(d)
-    if (auto) rt.current.advanceAt = Date.now() + AUTO_NEXT_MS
-    else if (i === N - 1) finish(d)
+    if (auto) return // fini tout seul : on attend « Ensuite »
+    if (i === N - 1) finish(d)
     else goTo(i + 1)
   }
 
   const next = () => (idx === N - 1 ? finish(done) : goTo(idx + 1))
 
-  // Horloge de la séance : compteur de tours, minuteur, passage automatique au suivant.
+  // Horloge de la séance : compteur de tours et minuteur. Jamais de passage automatique au suivant.
   useEffect(() => {
     const id = setInterval(() => {
       const now = Date.now()
@@ -112,13 +109,9 @@ export function Seance({ version }: { version: MobVersion }) {
       r.last = now
       const { idx: i, plan: p, paused } = live.current
       if (paused) return
-      if (r.advanceAt && now >= r.advanceAt) {
-        r.advanceAt = 0
-        return i === N - 1 ? finish(live.current.done) : goTo(i + 1)
-      }
       if (p.kind === 'reps') {
         r.elapsed += dt
-        if (repsPosition(p, r.elapsed).done && !live.current.done.has(i) && !r.advanceAt) markDone(i, true)
+        if (repsPosition(p, r.elapsed).done && !live.current.done.has(i)) markDone(i, true)
       } else if (r.timer) {
         const { state, events } = tickTimer(p, r.timer, dt)
         r.timer = state
@@ -207,7 +200,7 @@ export function Seance({ version }: { version: MobVersion }) {
     const pos = repsPosition(plan, r.elapsed)
     const c = counterText(pos, plan)
     big = c.big
-    small = pos.done || done.has(idx) ? 'Fait' : c.small
+    small = pos.done ? 'Fait' : c.small
   } else {
     const t = r.timer!
     big = clock(t.left)
@@ -230,6 +223,8 @@ export function Seance({ version }: { version: MobVersion }) {
   }
   const timerPhase = r.timer?.phase
   const nextItem: RoutineItem | undefined = items[idx + 1]
+  // Le mouvement est fini : « Ensuite » s'allume, c'est toi qui dis quand passer.
+  const ready = plan.kind === 'reps' ? repsPosition(plan, r.elapsed).done : timerPhase === 'finished'
 
   return (
     <main class="seance" onTouchStart={onTouchStart} onTouchEnd={onTouchEnd} onPointerDown={unlockAudio}>
@@ -310,7 +305,10 @@ export function Seance({ version }: { version: MobVersion }) {
         )}
       </div>
 
-      <button type="button" class="next" onClick={next}>
+      <button type="button" class="prev" aria-label="Mouvement précédent" disabled={idx === 0} onClick={() => goTo(idx - 1)}>
+        <IconPrev />
+      </button>
+      <button type="button" class={ready ? 'next ready' : 'next'} onClick={next}>
         <span>Ensuite</span>
         <b>
           {nextItem ? nextItem.exercise.short ?? nextItem.exercise.name : 'Terminer'}

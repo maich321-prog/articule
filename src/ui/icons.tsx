@@ -74,6 +74,12 @@ export const IconNext = () => (
   </Svg>
 )
 
+export const IconPrev = () => (
+  <Svg w={2.4}>
+    <path d="M15 6l-6 6 6 6" />
+  </Svg>
+)
+
 export const IconOrbit = () => (
   <Svg>
     <path d="M21 12a9 9 0 1 1-3-6.7" />

@@ -63,6 +63,45 @@ describe('Séance', () => {
     expect(screen.getByText('1 / 12')).toBeTruthy()
   })
 
+  it('mouvement fini tout seul : on reste dessus jusqu’à Ensuite', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false })
+    await open()
+    for (let s = 0; s < 4; s++)
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+      })
+    expect(document.querySelector('.count span')?.textContent).toBe('Fait')
+    expect(screen.getByText('1 / 12')).toBeTruthy()
+    expect(screen.getByRole('button', { name: /^Ensuite/ }).classList.contains('ready')).toBe(true)
+    next()
+    expect(screen.getByText('2 / 12')).toBeTruthy()
+    expect(bars()[0]).toBe('done')
+  })
+
+  it('dernier mouvement tenu fini : pas d’écran de fin tant qu’on n’a pas touché Terminer', async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: false })
+    await open()
+    for (let i = 0; i < 11; i++) next()
+    for (let s = 0; s < 4; s++)
+      await act(async () => {
+        vi.advanceTimersByTime(30000)
+      })
+    expect(screen.getByText('12 / 12')).toBeTruthy()
+    expect(location.hash).toBe('#/seance/quotidienne')
+  })
+
+  it('bouton retour : revient au mouvement d’avant, inactif sur le premier', async () => {
+    await open()
+    const back = () => screen.getByRole('button', { name: 'Mouvement précédent' }) as HTMLButtonElement
+    expect(back().disabled).toBe(true)
+    next()
+    next()
+    expect(screen.getByText('3 / 12')).toBeTruthy()
+    fireEvent.click(back())
+    expect(screen.getByText('2 / 12')).toBeTruthy()
+    expect(back().disabled).toBe(false)
+  })
+
   it('un mouvement tenu : compte à rebours de 3 s puis le minuteur tourne, pause possible', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: false })
     await open()

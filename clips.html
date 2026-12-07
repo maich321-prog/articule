@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Articule · animations (contrôle)</title>
+    <style>
+      html, body { margin: 0; height: 100%; background: linear-gradient(180deg, #353A80, #1C1F4A); color: #fff; font: 600 14px system-ui, sans-serif; }
+      #stage { position: fixed; inset: 0; }
+      #label { position: fixed; left: 12px; bottom: 12px; }
+      #list { position: fixed; right: 8px; top: 8px; max-height: 96vh; overflow: auto; display: flex; flex-direction: column; gap: 2px; }
+      #list a { color: #CFCDEB; text-decoration: none; font-size: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="stage"></div>
+    <div id="label"></div>
+    <nav id="list"></nav>
+    <script type="module" src="/src/dev/clips.ts"></script>
+  </body>
+</html>

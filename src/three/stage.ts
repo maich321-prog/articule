@@ -33,7 +33,6 @@ export interface Stage {
   nextView(): View
   resetView(): void
   /** Appelé si le téléphone retire la 3D (contexte perdu). */
-  onLost(cb: () => void): void
 }
 
 const COLORS = { figure: '#F2EFF9', joint: '#9893C4', accent: '#FF8C69' }
@@ -43,6 +42,16 @@ const DEFAULT_DIST = 7.75
 const LOW_TARGET = new THREE.Vector3(0, 0.42, 0.15)
 
 let stage: Stage | null | undefined
+/** iOS retire souvent le contexte 3D d'une app mise de côté ; three.js le reconstruit quand il revient. */
+let lostNow = false
+const changeListeners = new Set<() => void>()
+const changed = () => changeListeners.forEach((cb) => cb())
+
+/** Prévient quand la scène disparaît (contexte perdu) ou revient. Renvoie de quoi se désabonner. */
+export function onStageChange(cb: () => void): () => void {
+  changeListeners.add(cb)
+  return () => changeListeners.delete(cb)
+}
 
 function webglOk(): boolean {
   try {
@@ -55,9 +64,8 @@ function webglOk(): boolean {
 
 /** La scène (créée au premier appel), ou null si le téléphone n'a pas de 3D. */
 export function getStage(): Stage | null {
-  if (stage !== undefined) return stage
-  stage = webglOk() ? createStage() : null
-  return stage
+  if (stage === undefined) stage = webglOk() ? createStage() : null
+  return lostNow ? null : stage
 }
 
 function createStage(): Stage {
@@ -117,7 +125,6 @@ function createStage(): Stage {
   let t = 0
   let host: HTMLElement | null = null
   let raf = 0
-  let lost: (() => void) | null = null
   const reduced = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // Vue : position de caméra visée, atteinte en douceur.
@@ -214,9 +221,13 @@ function createStage(): Stage {
   }
   document.addEventListener('visibilitychange', wake)
   canvas.addEventListener('webglcontextlost', (e) => {
-    e.preventDefault()
-    stage = null
-    lost?.()
+    e.preventDefault() // permet à three.js de reconstruire le contexte quand iOS le rend
+    lostNow = true
+    changed()
+  })
+  canvas.addEventListener('webglcontextrestored', () => {
+    lostNow = false
+    changed()
   })
 
   resetPose(rig)
@@ -263,9 +274,6 @@ function createStage(): Stage {
     resetView() {
       viewIdx = 2
       aim(homeDir())
-    },
-    onLost(cb) {
-      lost = cb
     },
   }
 }

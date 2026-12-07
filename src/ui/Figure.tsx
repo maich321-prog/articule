@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks'
 import { MOB_EXERCISES, MOB_TESTS } from '../library/mobility'
 import type { S } from '../three/rig'
-import { getStage, type MountOptions, type Stage } from '../three/stage'
+import { getStage, onStageChange, type MountOptions, type Stage } from '../three/stage'
 
 export function clipName(clip: string): string {
   if (clip.startsWith('test:')) return MOB_TESTS.find((t) => `test:${t.id}` === clip)?.name ?? ''
@@ -32,10 +32,11 @@ export function Figure({ clip, side = -1, progress, still, label, view, class: c
     const el = ref.current
     if (!stage || !el) return
     stage.mount(el, view)
-    stage.onLost(() => setStage(null))
     onStage?.(stage)
     return () => stage.unmount(el)
   }, [stage])
+
+  useEffect(() => onStageChange(() => setStage(getStage())), [])
 
   useEffect(() => {
     if (!stage) onStage?.(null)

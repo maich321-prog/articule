@@ -60,6 +60,26 @@ describe('Bilan', () => {
     expect(screen.getByText(/écart gauche\/droite de 3 cm/)).toBeTruthy()
   })
 
+  it('quitter avec des résultats notés : confirmation avant de tout perdre', async () => {
+    await start()
+    type('Gauche (cm)', '12')
+    click('Quitter le bilan')
+    const dlg = screen.getByRole('alertdialog', { name: 'Quitter le bilan ?' })
+    fireEvent.click(within(dlg).getByRole('button', { name: 'Continuer' }))
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(location.hash).toBe('#/bilan/test')
+    click('Quitter le bilan')
+    fireEvent.click(within(screen.getByRole('alertdialog')).getByRole('button', { name: 'Quitter' }))
+    expect(location.hash).toBe('#/bilan')
+  })
+
+  it('quitter sans rien noter : pas de confirmation', async () => {
+    await start()
+    click('Quitter le bilan')
+    expect(screen.queryByRole('alertdialog')).toBeNull()
+    expect(location.hash).toBe('#/bilan')
+  })
+
   it('passer un test : il n’est pas dans les résultats ; enregistrer écrit un bilan', async () => {
     const store = await start()
     type('Gauche (cm)', '12')

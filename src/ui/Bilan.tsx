@@ -89,6 +89,7 @@ function BilanRun() {
   const [note, setNote] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [confirm, setConfirm] = useState(false)
   const t = MOB_TESTS[i] as MobTestDef | undefined
   const r = t ? results[t.id] : undefined
 
@@ -137,6 +138,12 @@ function BilanRun() {
     }
   }
 
+  // Un tap par erreur ne doit pas effacer les tests déjà notés.
+  function quit() {
+    if (MOB_TESTS.some((x) => filled(results[x.id]))) setConfirm(true)
+    else navigate('#/bilan')
+  }
+
   const head = (
     <>
       <div class="bars" aria-hidden="true">
@@ -146,10 +153,26 @@ function BilanRun() {
       </div>
       <header class="head">
         <span>{t ? `Bilan de mobilité · ${i + 1} / ${N}` : 'Bilan de mobilité'}</span>
-        <button type="button" class="iconbtn" aria-label="Quitter le bilan" onClick={() => navigate('#/bilan')}>
+        <button type="button" class="iconbtn" aria-label="Quitter le bilan" onClick={quit}>
           <IconClose />
         </button>
       </header>
+      {confirm && (
+        <div class="sheet-back">
+          <section class="confirm" role="alertdialog" aria-modal="true" aria-labelledby="quit-bilan">
+            <h2 id="quit-bilan">Quitter le bilan ?</h2>
+            <p class="dim">Les tests déjà notés ne seront pas enregistrés.</p>
+            <div class="actions">
+              <button type="button" class="btn" onClick={() => setConfirm(false)}>
+                Continuer
+              </button>
+              <button type="button" class="btn primary" onClick={() => navigate('#/bilan')}>
+                Quitter
+              </button>
+            </div>
+          </section>
+        </div>
+      )}
     </>
   )
 

@@ -8,10 +8,15 @@ export function unlockAudio(): void {
       const Ctor = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
       if (Ctor) ctx = new Ctor()
     }
-    if (ctx && ctx.state === 'suspended') void ctx.resume()
+    wakeAudio()
   } catch {
     ctx = null
   }
+}
+
+// iOS met le son en pause (« suspended » ou « interrupted ») après un verrouillage ou un appel.
+function wakeAudio(): void {
+  if (ctx && ctx.state !== 'running') void ctx.resume().catch(() => {})
 }
 
 const FREQ = { debut: 880, '10s': 660, fin: 440 } as const
@@ -19,6 +24,7 @@ const FREQ = { debut: 880, '10s': 660, fin: 440 } as const
 export function beep(kind: 'debut' | 'fin' | '10s'): void {
   if (!ctx) return
   try {
+    wakeAudio()
     const osc = ctx.createOscillator()
     const gain = ctx.createGain()
     osc.frequency.value = FREQ[kind]

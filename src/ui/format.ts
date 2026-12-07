@@ -24,3 +24,7 @@ export function shortDate(d: ISODate): string {
 
 /** « 1 routine », « 3 routines » */
 export const plural = (n: number, one: string, many = `${one}s`) => `${n} ${n > 1 ? many : one}`
+
+const DAY_SHORT = ['Lun.', 'Mar.', 'Mer.', 'Jeu.', 'Ven.', 'Sam.', 'Dim.']
+/** « Sam. 5 déc. » */
+export const dayDate = (d: ISODate) => `${DAY_SHORT[weekdayOf(d) - 1]} ${shortDate(d)}`

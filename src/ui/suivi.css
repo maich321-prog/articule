@@ -1,0 +1,25 @@
+/* Suivi — d'après Maquettes/Articule/ecrans/suivi.html */
+.suivi .row .dim { font-size: 14px; }
+.suivi .small { font-size: 13px; }
+.suivi .big { display: flex; align-items: baseline; gap: 10px; margin-top: 16px; }
+.suivi .big b { font-size: 52px; font-weight: 800; letter-spacing: -0.03em; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+.suivi .big span { font-size: 15px; }
+.suivi .grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin-top: 14px; }
+.suivi .grid .h { font-size: 11px; color: var(--dim); text-align: center; font-weight: 600; }
+.suivi .grid i { height: 24px; border-radius: 8px; background: var(--surface); }
+.suivi .grid i.empty { background: none; }
+.suivi .grid i.done { background: var(--accent); }
+.suivi .grid i.today { box-shadow: inset 0 0 0 2px var(--text); }
+.suivi .crit { list-style: none; display: flex; flex-direction: column; gap: 9px; }
+.suivi .crit li { display: flex; gap: 10px; align-items: center; font-size: 14px; }
+.suivi .crit svg { width: 20px; height: 20px; flex: none; }
+.suivi .crit .ok svg { color: var(--accent); }
+.suivi .crit .no { color: var(--dim); }
+.suivi .ease { margin-top: 12px; }
+.suivi .due { margin-top: 14px; text-decoration: none; color: var(--text); }
+.suivi .zones { list-style: none; display: flex; flex-direction: column; gap: 10px; font-size: 14px; }
+.suivi .zones li { display: flex; flex-direction: column; gap: 2px; }
+.suivi .hist { list-style: none; }
+.suivi .hist li { display: flex; justify-content: space-between; gap: 12px; padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 14px; }
+.suivi .hist li > .dim { font-variant-numeric: tabular-nums; text-align: right; }
+.suivi .tag { margin-left: 8px; padding: 1px 8px; border-radius: 999px; background: var(--surface2); font-size: 11px; font-style: normal; font-weight: 600; color: var(--dim); }

@@ -7,6 +7,7 @@ import { Fin } from './Fin'
 import { Nav } from './Nav'
 import { currentRoute, showsNav } from './router'
 import { Seance } from './Seance'
+import { Suivi } from './Suivi'
 import { AppContext, LOAD_ERROR, type AppData, type SeanceResult } from './storeContext'
 import { Today } from './Today'
 
@@ -17,6 +18,7 @@ function Screen({ route }: { route: string }) {
   const m = route.match(/^\/seance\/(\w+)$/)
   if (m) return VERSIONS.includes(m[1] as MobVersion) ? <Seance key={m[1]} version={m[1] as MobVersion} /> : <Today />
   if (route === '/fin') return <Fin />
+  if (route === '/suivi') return <Suivi />
   const title = route.startsWith('/suivi') ? 'Suivi' : route.startsWith('/bilan') ? 'Bilan' : route.startsWith('/reglages') ? 'Réglages' : null
   if (!title) return <Today />
   return (

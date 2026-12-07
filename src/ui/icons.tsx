@@ -80,3 +80,16 @@ export const IconOrbit = () => (
     <path d="M21 4v5h-5" />
   </Svg>
 )
+
+export const IconOk = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+    <path d="M8 12.5l2.7 2.7L16 9.5" />
+  </Svg>
+)
+
+export const IconTodo = () => (
+  <Svg>
+    <circle cx="12" cy="12" r="9" />
+  </Svg>
+)

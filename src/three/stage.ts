@@ -21,6 +21,8 @@ export interface MountOptions {
   lift?: number
   /** Tourner au doigt. Non sur l'accueil : le doigt fait défiler la page. */
   interactive?: boolean
+  /** Le doigt tourne autour, sans pencher la vue : glisser vers le haut ou le bas reste libre pour l'écran. */
+  lockTilt?: boolean
 }
 
 export interface Stage {
@@ -120,7 +122,7 @@ function createStage(): Stage {
 
   // Vue : position de caméra visée, atteinte en douceur.
   let viewIdx = 2
-  let mountOpts: Required<MountOptions> = { scale: 1, lift: 0.07, interactive: true }
+  let mountOpts: Required<MountOptions> = { scale: 1, lift: 0.07, interactive: true, lockTilt: false }
   const goal = { target: DEFAULT_TARGET.clone(), dir: DEFAULT_DIR.clone(), dist: DEFAULT_DIST, until: 0 }
 
   function frameFor(c: Clip | null) {
@@ -135,6 +137,9 @@ function createStage(): Stage {
     goal.target.copy(f.target)
     goal.dist = f.dist
     goal.dir.copy(dir).normalize()
+    const tilt = Math.acos(THREE.MathUtils.clamp(goal.dir.y, -1, 1))
+    controls.minPolarAngle = mountOpts.lockTilt ? tilt : 0.12
+    controls.maxPolarAngle = mountOpts.lockTilt ? tilt : Math.PI / 2 + 0.02
     goal.until = immediate ? 0 : performance.now() + 700
     if (immediate) place(1)
   }
@@ -220,7 +225,7 @@ function createStage(): Stage {
   return {
     mount(el, o = {}) {
       host = el
-      mountOpts = { scale: 1, lift: 0.07, interactive: true, ...o }
+      mountOpts = { scale: 1, lift: 0.07, interactive: true, lockTilt: false, ...o }
       controls.enabled = mountOpts.interactive
       canvas.style.touchAction = mountOpts.interactive ? 'none' : 'auto'
       el.appendChild(canvas)

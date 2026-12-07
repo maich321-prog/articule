@@ -18,11 +18,13 @@ interface Props {
   label?: string
   view?: MountOptions
   class?: string
+  /** La séance pilote l'animation elle-même (compteur de tours). */
+  manual?: boolean
   /** Pour le bouton Tourner de la séance. */
   onStage?: (s: Stage | null) => void
 }
 
-export function Figure({ clip, side = -1, progress, still, label, view, class: cls, onStage }: Props) {
+export function Figure({ clip, side = -1, progress, still, label, view, class: cls, manual, onStage }: Props) {
   const ref = useRef<HTMLDivElement>(null)
   const [stage, setStage] = useState<Stage | null>(() => getStage())
 
@@ -40,8 +42,8 @@ export function Figure({ clip, side = -1, progress, still, label, view, class: c
   }, [stage])
 
   useEffect(() => {
-    stage?.play(clip, { side, progress, holdStill: still })
-  }, [stage, clip, side, progress, still])
+    if (!manual) stage?.play(clip, { side, progress, holdStill: still })
+  }, [stage, clip, side, progress, still, manual])
 
   return (
     <div ref={ref} class={`figure ${cls ?? ''}`} role="img" aria-label={label ?? clipName(clip)}>

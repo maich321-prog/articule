@@ -1,10 +1,12 @@
 // Aujourd'hui : la routine conseillée ce matin, la semaine, le niveau.
 import { useState } from 'preact/hooks'
 import { weekdayOf } from '../domain/dates'
-import { buildRoutine, easeReason, LEVEL_LABEL, levelAdvice, priorityZones, regularity, suggestVersion, VERSION_LABEL } from '../domain/mobilityPlan'
+import { LEVEL_LABEL, levelAdvice, regularity, suggestVersion, VERSION_LABEL, type Routine } from '../domain/mobilityPlan'
 import type { MobVersion } from '../domain/types'
+import { unlockAudio } from './audio'
 import { Figure } from './Figure'
 import { DAY_LETTERS, longDate, plural } from './format'
+import { routineFor } from './routine'
 import { SAVE_ERROR, useApp } from './storeContext'
 import './today.css'
 
@@ -12,14 +14,14 @@ const VERSIONS: MobVersion[] = ['express', 'quotidienne', 'approfondie']
 const lowerFirst = (s: string) => s.charAt(0).toLowerCase() + s.slice(1)
 
 export function Today() {
-  const { today, profile, logs, tests } = useApp()
+  const app = useApp()
+  const { today, profile, logs, tests } = app
   const suggested = suggestVersion(today, profile, logs)
   const [picked, setPicked] = useState<MobVersion | null>(null)
   const [imported, setImported] = useState('')
   const version = picked ?? suggested.version
   const level = profile.mobLevel ?? 1
-  const opts = { ease: !!easeReason(today, logs), priorities: priorityZones(tests).map((p) => p.zone) }
-  const routines = Object.fromEntries(VERSIONS.map((v) => [v, buildRoutine(v, level, opts)])) as Record<MobVersion, ReturnType<typeof buildRoutine>>
+  const routines = Object.fromEntries(VERSIONS.map((v) => [v, routineFor(app, today, v)])) as Record<MobVersion, Routine>
   const routine = routines[version]
   const reg = regularity(today, logs)
   const adv = levelAdvice(today, profile, logs, tests)
@@ -54,7 +56,7 @@ export function Today() {
         ))}
       </div>
       <p class="why dim">{why}</p>
-      <a class="cta" href={`#/seance/${version}`}>
+      <a class="cta" href={`#/seance/${version}`} onClick={unlockAudio}>
         Commencer
       </a>
 

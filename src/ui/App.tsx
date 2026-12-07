@@ -1,24 +1,39 @@
 // Coque de l'app : routes par #, données lues une fois puis relues après chaque enregistrement.
 import { useCallback, useEffect, useState } from 'preact/hooks'
 import { toLocalISO } from '../domain/dates'
-import type { ISODate } from '../domain/types'
+import { VERSION_LABEL } from '../domain/mobilityPlan'
+import type { ISODate, MobVersion } from '../domain/types'
 import type { Store } from '../storage/store'
 import { Nav } from './Nav'
-import { AppContext, LOAD_ERROR, type AppData } from './storeContext'
+import { currentRoute, navigate, showsNav } from './router'
+import { Seance } from './Seance'
+import { AppContext, LOAD_ERROR, useApp, type AppData, type SeanceResult } from './storeContext'
 import { Today } from './Today'
 
-export const navigate = (path: string) => {
-  location.hash = path
+const VERSIONS: MobVersion[] = ['express', 'quotidienne', 'approfondie']
+
+function Fin() {
+  const { seance } = useApp()
+  if (!seance) {
+    navigate('#/')
+    return null
+  }
+  return (
+    <main class="screen">
+      <h1>Routine faite</h1>
+      <p class="dim">
+        {VERSION_LABEL[seance.version]} · {seance.durationMin} min · {seance.done.length} sur {seance.total}
+      </p>
+    </main>
+  )
 }
-
-const currentRoute = () => location.hash.replace(/^#/, '') || '/'
-
-/** Pas de barre du bas pendant la séance, sur l'écran de fin et pendant un bilan. */
-export const showsNav = (route: string) => !route.startsWith('/seance') && route !== '/fin' && !route.startsWith('/bilan/')
 
 function Screen({ route }: { route: string }) {
   if (route === '/') return <Today />
-  const title = route.startsWith('/suivi') ? 'Suivi' : route.startsWith('/bilan') ? 'Bilan' : route.startsWith('/reglages') ? 'Réglages' : route.startsWith('/seance') ? 'Séance' : route === '/fin' ? 'Fin' : null
+  const m = route.match(/^\/seance\/(\w+)$/)
+  if (m) return VERSIONS.includes(m[1] as MobVersion) ? <Seance key={m[1]} version={m[1] as MobVersion} /> : <Today />
+  if (route === '/fin') return <Fin />
+  const title = route.startsWith('/suivi') ? 'Suivi' : route.startsWith('/bilan') ? 'Bilan' : route.startsWith('/reglages') ? 'Réglages' : null
   if (!title) return <Today />
   return (
     <main class="screen">
@@ -32,6 +47,7 @@ export function App({ store, today }: { store: Store; today?: ISODate }) {
   const [clock, setClock] = useState(() => toLocalISO(new Date()))
   const [data, setData] = useState<AppData | null>(null)
   const [error, setError] = useState('')
+  const [seance, setSeance] = useState<SeanceResult | null>(null)
   const day = today ?? clock
 
   const refresh = useCallback(async () => {
@@ -80,7 +96,7 @@ export function App({ store, today }: { store: Store; today?: ISODate }) {
   if (!data) return <div class="loading">Articule</div>
 
   return (
-    <AppContext.Provider value={{ ...data, store, today: day, refresh }}>
+    <AppContext.Provider value={{ ...data, store, today: day, refresh, seance, setSeance }}>
       <Screen route={route} />
       {showsNav(route) && <Nav route={route} />}
     </AppContext.Provider>

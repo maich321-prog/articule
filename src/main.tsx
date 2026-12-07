@@ -15,6 +15,9 @@ const root = document.getElementById('app')!
 // Demande au navigateur de ne pas effacer les données de l'app (iOS les vide sinon après un temps sans usage).
 navigator.storage?.persist?.().catch(() => {})
 
+// iPhone : la page entière ne zoome jamais au pincement (seul le bonhomme zoome, dans la séance).
+for (const ev of ['gesturestart', 'gesturechange']) document.addEventListener(ev, (e) => e.preventDefault(), { passive: false })
+
 if (navigator.serviceWorker) reloadOnUpdate(navigator.serviceWorker, () => location.reload(), () => safeToReload(location.hash))
 
 idbStore()

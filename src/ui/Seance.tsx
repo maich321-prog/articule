@@ -49,6 +49,8 @@ export function Seance({ version }: { version: MobVersion }) {
   const startedAt = useRef(Date.now())
   const rt = useRef<Runtime>(fresh(planFor(items[0])))
   const touch = useRef<{ x: number; y: number } | null>(null)
+  /** Deux doigts posés (pincement pour zoomer) : ce geste n'est pas un glissé. */
+  const pinching = useRef(false)
 
   const item = items[idx]
   const plan = useMemo(() => planFor(item), [item])
@@ -176,13 +178,18 @@ export function Seance({ version }: { version: MobVersion }) {
   }, [stage])
 
   function onTouchStart(e: TouchEvent) {
+    if (e.touches.length > 1) pinching.current = true
     const t = e.touches[0]
-    touch.current = t ? { x: t.clientX, y: t.clientY } : null
+    touch.current = t && !pinching.current ? { x: t.clientX, y: t.clientY } : null
   }
   function onTouchEnd(e: TouchEvent) {
     const s = touch.current
     const t = e.changedTouches[0]
     touch.current = null
+    if (pinching.current) {
+      if (e.touches.length === 0) pinching.current = false // tous les doigts levés : fin du pincement
+      return
+    }
     if (!s || !t || sheet || confirm) return
     const dx = t.clientX - s.x
     const dy = t.clientY - s.y

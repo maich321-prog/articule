@@ -19,7 +19,8 @@
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }
-html, body { height: 100%; overscroll-behavior: none; }
+/* manipulation : pas de zoom de la page au double tap (le bonhomme, lui, zoome au pincement). */
+html, body { height: 100%; overscroll-behavior: none; touch-action: manipulation; }
 body {
   background: linear-gradient(180deg, var(--bg1) 0%, var(--bg2) 100%) fixed;
   background-color: var(--bg2);

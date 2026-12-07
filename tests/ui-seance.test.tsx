@@ -63,6 +63,20 @@ describe('Séance', () => {
     expect(screen.getByText('1 / 12')).toBeTruthy()
   })
 
+  it('pincer à deux doigts (zoom) ne change pas de mouvement', async () => {
+    await open()
+    const root = document.querySelector('.seance')!
+    fireEvent.touchStart(root, { touches: [{ clientX: 200, clientY: 400 }] })
+    fireEvent.touchStart(root, { touches: [{ clientX: 200, clientY: 400 }, { clientX: 220, clientY: 450 }] })
+    fireEvent.touchEnd(root, { touches: [{ clientX: 220, clientY: 600 }], changedTouches: [{ clientX: 200, clientY: 250 }] })
+    fireEvent.touchEnd(root, { touches: [], changedTouches: [{ clientX: 220, clientY: 600 }] })
+    expect(screen.getByText('1 / 12')).toBeTruthy()
+    // un vrai glissé à un doigt marche toujours ensuite
+    fireEvent.touchStart(root, { touches: [{ clientX: 200, clientY: 600 }] })
+    fireEvent.touchEnd(root, { touches: [], changedTouches: [{ clientX: 205, clientY: 450 }] })
+    expect(screen.getByText('2 / 12')).toBeTruthy()
+  })
+
   it('mouvement fini tout seul : on reste dessus jusqu’à Ensuite', async () => {
     vi.useFakeTimers({ shouldAdvanceTime: false })
     await open()

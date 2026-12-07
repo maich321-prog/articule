@@ -42,6 +42,13 @@ describe('application installable', () => {
     for (const c of ['#353A80', '#1C1F4A', '#FF8C69', '#CFCDEB']) expect(css).toContain(c)
   })
 
+  it('pas de zoom de la page (double tap ou pincement) : seul le bonhomme zoome', () => {
+    expect(readFileSync('src/ui/theme.css', 'utf8')).toMatch(/html,\s*body\s*\{[^}]*touch-action:\s*manipulation/)
+    expect(readFileSync('index.html', 'utf8')).toContain('maximum-scale=1')
+    expect(readFileSync('src/main.tsx', 'utf8')).toMatch(/gesturestart/)
+    expect(readFileSync('src/three/stage.ts', 'utf8')).toMatch(/controls\.enableZoom = true/)
+  })
+
   it('main.tsx demande un stockage persistant', () => {
     expect(readFileSync('src/main.tsx', 'utf8')).toMatch(/navigator\.storage\?\.persist\?\.\(\)/)
   })

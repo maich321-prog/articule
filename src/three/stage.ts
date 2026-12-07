@@ -81,6 +81,10 @@ function createStage(): Stage {
   const camera = new THREE.PerspectiveCamera(28, 1, 0.1, 50)
   const controls = new OrbitControls(camera, canvas)
   controls.enablePan = false
+  // Pincer à deux doigts : rapprocher ou éloigner le bonhomme.
+  controls.enableZoom = true
+  controls.zoomSpeed = 1.1
+  controls.zoomToCursor = true // on zoome vers l'endroit pincé (le cou, la hanche…)
   controls.enableDamping = true
   controls.minDistance = 1.4
   controls.maxDistance = 10
@@ -139,10 +143,11 @@ function createStage(): Stage {
     return { target: DEFAULT_TARGET.clone(), dist: DEFAULT_DIST * k }
   }
   const homeDir = () => (clip?.camera ? new THREE.Vector3(...clip.camera).normalize() : DEFAULT_DIR.clone())
-  function aim(dir: THREE.Vector3, immediate = false) {
+  function aim(dir: THREE.Vector3, immediate = false, keepZoom = false) {
     const f = frameFor(clip)
     goal.target.copy(f.target)
-    goal.dist = f.dist
+    // « Tourner » garde le zoom choisi au pincement ; un nouveau mouvement repart du cadrage normal.
+    goal.dist = keepZoom ? camera.position.distanceTo(controls.target) : f.dist
     goal.dir.copy(dir).normalize()
     const tilt = Math.acos(THREE.MathUtils.clamp(goal.dir.y, -1, 1))
     controls.minPolarAngle = mountOpts.lockTilt ? tilt : 0.12
@@ -268,7 +273,7 @@ function createStage(): Stage {
       viewIdx = (viewIdx + 1) % 3
       const views: View[] = ['face', 'profil', 'trois-quarts']
       const v = views[viewIdx]
-      aim(v === 'face' ? new THREE.Vector3(0, 0.12, 1) : v === 'profil' ? new THREE.Vector3(-side, 0.12, 0) : homeDir())
+      aim(v === 'face' ? new THREE.Vector3(0, 0.12, 1) : v === 'profil' ? new THREE.Vector3(-side, 0.12, 0) : homeDir(), false, true)
       return v
     },
     resetView() {

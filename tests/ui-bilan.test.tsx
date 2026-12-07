@@ -80,7 +80,14 @@ describe('Bilan', () => {
     expect(tests).toHaveLength(1)
     expect(tests[0]).toMatchObject({ date: MON, results: { genou_mur: { g: 12, d: 11.5 }, squat: { v: 2 } } })
     expect(Object.keys(tests[0].results)).toHaveLength(2)
-    await screen.findByText(/Dernier bilan/)
+    await screen.findByText('Dernier bilan : aujourd’hui')
+    expect(screen.getByText('G 12 cm · D 11,5 cm')).toBeTruthy()
+  })
+
+  it('zones travaillées en plus : la phrase commence par une majuscule', async () => {
+    render(<App store={memoryStore({ tests: [{ id: 't', date: '2026-12-04', results: { equilibre: { g: 24, d: 12 } } }] })} today={MON} />)
+    await screen.findByText('Ce que la routine travaille en plus')
+    expect(screen.getByText(/une série de plus/).textContent).toMatch(/^Équilibre/)
   })
 
   it('équilibre : le chrono s’arrête seul à 30 s', async () => {

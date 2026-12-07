@@ -3,7 +3,7 @@ import { weekdayOf } from '../domain/dates'
 import { counts, LEVEL_LABEL, levelAdvice, priorityZones, regularity, VERSION_LABEL } from '../domain/mobilityPlan'
 import type { MobLevel, SessionLog } from '../domain/types'
 import { ZONE_LABEL } from '../library/mobility'
-import { DAY_LETTERS, dayDate } from './format'
+import { capitalize, DAY_LETTERS, dayDate } from './format'
 import { IconOk, IconTodo } from './icons'
 import { useApp } from './storeContext'
 import './suivi.css'
@@ -77,7 +77,7 @@ export function Suivi() {
           <ul class="zones">
             {zones.map((z) => (
               <li key={z.zone}>
-                <b>{ZONE_LABEL[z.zone]}</b>
+                <b>{capitalize(ZONE_LABEL[z.zone])}</b>
                 <span class="dim">{z.why}</span>
               </li>
             ))}

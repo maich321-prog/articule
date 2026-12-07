@@ -1,11 +1,11 @@
 // Bilan de mobilité : 9 tests, un par écran, puis les résultats. Tous les mois.
 import { useEffect, useState } from 'preact/hooks'
-import { judgeTest, levelAdvice, priorityZones } from '../domain/mobilityPlan'
+import { frNum, judgeTest, levelAdvice, priorityZones } from '../domain/mobilityPlan'
 import type { MobResult, MobilityTest } from '../domain/types'
 import { MOB_TESTS, ZONE_LABEL, type MobTestDef } from '../library/mobility'
 import { Scale } from './controls'
 import { Figure } from './Figure'
-import { dayDate } from './format'
+import { capitalize, dayDate } from './format'
 import { IconClose } from './icons'
 import { navigate } from './router'
 import { SAVE_ERROR, useApp } from './storeContext'
@@ -24,8 +24,8 @@ const num = (s: string) => {
 const unitText = (t: MobTestDef) => (t.unit === 'note' ? '/2' : ` ${t.unit}`)
 function valuesText(t: MobTestDef, r: MobResult): string {
   const u = unitText(t)
-  if (!t.sides) return `${r.v}${u}`
-  return [r.g !== undefined ? `G ${r.g}${u}` : '', r.d !== undefined ? `D ${r.d}${u}` : ''].filter(Boolean).join(' · ')
+  if (!t.sides) return `${frNum(r.v!)}${u}`
+  return [r.g !== undefined ? `G ${frNum(r.g)}${u}` : '', r.d !== undefined ? `D ${frNum(r.d)}${u}` : ''].filter(Boolean).join(' · ')
 }
 
 export function Bilan({ running }: { running: boolean }) {
@@ -45,7 +45,7 @@ function BilanHome() {
       </div>
       {last ? (
         <>
-          <p class="dim lead">Dernier bilan : {dayDate(last.date)}{adv.sinceTest ? `, il y a ${adv.sinceTest} jours` : ''}.</p>
+          <p class="dim lead">Dernier bilan : {adv.sinceTest ? `${dayDate(last.date)}, il y a ${adv.sinceTest} jours` : 'aujourd’hui'}</p>
           <ul class="results">
             {MOB_TESTS.filter((t) => filled(last.results[t.id])).map((t) => {
               const v = judgeTest(t.id, last.results[t.id])
@@ -63,7 +63,7 @@ function BilanHome() {
           {zones.length > 0 && (
             <section class="sec">
               <h2>Ce que la routine travaille en plus</h2>
-              <p class="dim small">{zones.map((z) => ZONE_LABEL[z.zone]).join(', ')} : une série de plus dans la routine quotidienne.</p>
+              <p class="dim small">{capitalize(zones.map((z) => ZONE_LABEL[z.zone]).join(', '))} : une série de plus dans la routine quotidienne.</p>
             </section>
           )}
         </>
@@ -231,7 +231,7 @@ function BilanRun() {
               inputMode="decimal"
               type="text"
               placeholder="–"
-              value={drafts[key] ?? (r?.[s] !== undefined ? String(r[s]).replace('.', ',') : '')}
+              value={drafts[key] ?? (r?.[s] !== undefined ? frNum(r[s]!) : '')}
               onInput={(e) => {
                 const v = e.currentTarget.value
                 setDrafts((prev) => ({ ...prev, [key]: v }))
@@ -271,7 +271,7 @@ function BilanRun() {
                   aria-label={`Résultat (${t.unit})`}
                   inputMode="decimal"
                   type="text"
-                  value={drafts[`${t.id}.v`] ?? (r?.v !== undefined ? String(r.v).replace('.', ',') : '')}
+                  value={drafts[`${t.id}.v`] ?? (r?.v !== undefined ? frNum(r.v) : '')}
                   onInput={(e) => {
                     const v = e.currentTarget.value
                     setDrafts((prev) => ({ ...prev, [`${t.id}.v`]: v }))

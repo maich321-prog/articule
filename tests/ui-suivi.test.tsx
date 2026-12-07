@@ -60,5 +60,6 @@ describe('Suivi', () => {
     render(<App store={memoryStore({ tests: [{ id: 't', date: addDays(MON, -3), results: { equilibre: { g: 24, d: 12 } } }] })} today={MON} />)
     await screen.findByText('À travailler en priorité')
     expect(screen.getAllByText(/Équilibre yeux fermés/).length).toBeGreaterThan(0)
+    expect(document.querySelector('.zones b')?.textContent).toBe('Équilibre et contrôle') // majuscule en tête de ligne
   })
 })

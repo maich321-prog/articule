@@ -183,3 +183,9 @@ describe('bilan de mobilité', () => {
     }
   })
 })
+
+describe('chiffres à la française', () => {
+  it('un écart à virgule s’écrit avec une virgule', () => {
+    expect(judgeTest('genou_mur', { g: 11, d: 8.5 }).text).toContain('écart gauche/droite de 2,5 cm')
+  })
+})

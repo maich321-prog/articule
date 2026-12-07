@@ -156,6 +156,9 @@ export interface TestVerdict {
   text: string
 }
 
+/** 2.5 → « 2,5 » (arrondi au dixième). */
+export const frNum = (n: number) => String(Math.round(n * 10) / 10).replace('.', ',')
+
 export function judgeTest(id: string, r: { g?: number; d?: number; v?: number }): TestVerdict {
   const t = MOB_TESTS.find((x) => x.id === id)
   if (!t) return { weak: false, asym: false, text: '' }
@@ -166,7 +169,7 @@ export function judgeTest(id: string, r: { g?: number; d?: number; v?: number })
   const asym = t.sides && r.g !== undefined && r.d !== undefined && Math.abs(r.g - r.d) >= t.asymmetry
   const parts: string[] = []
   if (weak) parts.push(`sous l’objectif (${t.targetText})`)
-  if (asym) parts.push(`écart gauche/droite de ${Math.abs(r.g! - r.d!)} ${t.unit}`)
+  if (asym) parts.push(`écart gauche/droite de ${frNum(Math.abs(r.g! - r.d!))} ${t.unit}`)
   return { weak, asym: !!asym, text: parts.length ? parts.join(', ') : 'bon' }
 }
 

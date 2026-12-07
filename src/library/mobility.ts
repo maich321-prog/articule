@@ -70,7 +70,7 @@ const CARS = (perSide: boolean, repSec = 6): Record<MobLevel, MobDose> => ({
   3: { reps: 3, perDir: true, perSide, sets: 1, repSec: repSec + 2 },
 })
 
-const BREATH_CARS = '(Claude, la formation ne parle pas de respiration) Respire lentement par le nez pendant tout le mouvement. Ne bloque jamais ta respiration, même quand tu serres.'
+const BREATH_CARS = 'La formation n’en parle pas : respire lentement par le nez pendant tout le mouvement. Ne bloque jamais ta respiration, même quand tu serres.'
 const TEMPO_CARS = 'Le plus lentement possible, « millimètre par millimètre » (formation) : 6 à 10 s par tour.'
 const SACCADE = 'Si le mouvement « saute » d’un coup (saccade), reviens juste avant et repasse plus lentement (formation, 48:02).'
 const STOP_ANGLE = 'Douleur ou blocage du côté de l’angle qui se ferme (pincement, « ça coince ») : tu t’arrêtes juste avant et tu continues le cercle plus petit. Douleur vive, fourmillements, vertige : tu arrêtes l’exercice.'
@@ -248,7 +248,7 @@ const list: MobExercise[] = [
     feel: 'La jambe d’appui travaille, les fessiers et l’arrière de la hanche chauffent. Ça peut trembler : c’est le contrôle qui progresse.',
     mistakes: ['Se pencher en avant pour faire monter le genou en arrière (si le genou monte « trop facilement » derrière, tu triches).', 'Laisser le genou s’effondrer vers l’intérieur au lieu de tourner la cuisse dans l’axe.', 'Tourner le bassin pour ouvrir plus.'],
     easier: 'Fais-le à quatre pattes (genoux et mains au sol) : plus stable.',
-    harder: 'Poing serré et tout le corps gainé, pause de 3 s genou en arrière (la position la plus dure). Plus tard (Claude) : sans appui, pour ajouter l’équilibre.',
+    harder: 'Poing serré et tout le corps gainé, pause de 3 s genou en arrière (la position la plus dure). Plus tard : sans appui, pour ajouter l’équilibre.',
     stop: STOP_ANGLE + ' Pincement à l’avant de la hanche en montant le genou : cercle plus petit.',
     dose: CARS(true),
   },
@@ -320,7 +320,7 @@ const list: MobExercise[] = [
       'Ensuite la cascade : décolle tous les orteils, puis repose-les un par un, le plus lentement possible.',
       'Au début, si rien ne bouge, ce n’est pas grave : garde l’intention, la connexion revient en une à deux semaines.',
     ],
-    breath: '(Claude) Respiration normale, détendue.',
+    breath: 'Respiration normale, détendue.',
     tempo: '2 à 3 s par position.',
     feel: 'Le dessous du pied travaille, parfois une petite crampe : relâche et reprends.',
     mistakes: ['Basculer le pied sur le côté au lieu de lever l’orteil (le trépied doit rester au sol).', 'Abandonner parce que ça ne bouge pas les premiers jours.'],

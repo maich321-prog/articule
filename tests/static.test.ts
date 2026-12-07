@@ -23,7 +23,8 @@ describe('application installable', () => {
   })
 
   it('les icônes existent et contiennent le logo (une icône vide, fond seul, pèse moins de 3 Ko)', () => {
-    for (const f of ['favicon.svg', 'icon-192-v2.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon-v2.png']) {
+    // Anciens noms gardés (avec le bon logo) : une page encore en cache sur l'iPhone les demande toujours.
+    for (const f of ['favicon.svg', 'icon-192-v2.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon-v2.png', 'apple-touch-icon.png', 'icon-192.png']) {
       expect(existsSync(`public/${f}`), f).toBe(true)
       if (f.endsWith('.png')) expect(statSync(`public/${f}`).size, f).toBeGreaterThan(3000)
     }

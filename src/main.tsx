@@ -8,11 +8,14 @@ import './ui/theme.css'
 import { idbStore } from './storage/store'
 import { App } from './ui/App'
 import { LOAD_ERROR } from './ui/storeContext'
+import { reloadOnUpdate, safeToReload } from './swUpdate'
 
 const root = document.getElementById('app')!
 
 // Demande au navigateur de ne pas effacer les données de l'app (iOS les vide sinon après un temps sans usage).
 navigator.storage?.persist?.().catch(() => {})
+
+if (navigator.serviceWorker) reloadOnUpdate(navigator.serviceWorker, () => location.reload(), () => safeToReload(location.hash))
 
 idbStore()
   .then((store) => render(<App store={store} />, root))
